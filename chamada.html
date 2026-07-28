@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Chat Moz - Chamada</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#128C7E;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.caixa{
+
+background:white;
+width:90%;
+max-width:450px;
+padding:20px;
+border-radius:20px;
+text-align:center;
+
+}
+
+
+video{
+
+width:100%;
+height:250px;
+background:black;
+border-radius:15px;
+
+}
+
+
+button{
+
+width:100%;
+padding:15px;
+margin-top:15px;
+border:none;
+border-radius:20px;
+font-size:18px;
+font-weight:bold;
+
+}
+
+
+.iniciar{
+
+background:#25D366;
+color:white;
+
+}
+
+
+.sair{
+
+background:red;
+color:white;
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="caixa">
+
+
+<h1>📞 Chat Moz</h1>
+
+
+<video id="video" autoplay playsinline></video>
+
+
+<button class="iniciar" id="iniciar">
+Iniciar chamada
+</button>
+
+
+<button class="sair" id="sair">
+Desligar
+</button>
+
+
+</div>
+
+
+
+<script type="module">
+
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+
+
+import {
+getAuth,
+onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+
+
+
+const firebaseConfig = {
+
+apiKey: "AIzaSyDZLg_xSVBeyTLgn3pkIxNSx8OYHTNVQMw",
+
+authDomain: "chat-moz-d583e.firebaseapp.com",
+
+projectId: "chat-moz-d583e",
+
+storageBucket: "chat-moz-d583e.firebasestorage.app",
+
+messagingSenderId: "293305954255",
+
+appId: "1:293305954255:web:0d22fbffdb57cbf470ecba",
+
+measurementId: "G-ZGH3C917MY"
+
+};
+
+
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+
+
+let stream;
+
+
+
+onAuthStateChanged(auth,(user)=>{
+
+if(!user){
+
+window.location.href="index.html";
+
+}
+
+});
+
+
+
+
+
+document.getElementById("iniciar").onclick=async()=>{
+
+
+try{
+
+
+stream = await navigator.mediaDevices.getUserMedia({
+
+video:true,
+
+audio:true
+
+});
+
+
+document.getElementById("video").srcObject=stream;
+
+
+}catch(erro){
+
+
+alert("Erro ao abrir câmera ou microfone: "+erro.message);
+
+
+}
+
+
+};
+
+
+
+
+
+document.getElementById("sair").onclick=()=>{
+
+
+if(stream){
+
+
+stream.getTracks().forEach(track=>track.stop());
+
+
+}
+
+
+document.getElementById("video").srcObject=null;
+
+
+};
+
+
+
+</script>
+
+
+</body>
+
+</html>

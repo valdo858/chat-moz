@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Chat Moz - Conversa</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#ece5dd;
+height:100vh;
+display:flex;
+flex-direction:column;
+}
+
+
+.topo{
+background:#128C7E;
+color:white;
+padding:15px;
+font-size:20px;
+font-weight:bold;
+}
+
+
+#estado{
+font-size:13px;
+font-weight:normal;
+}
+
+
+#mensagens{
+flex:1;
+padding:15px;
+overflow-y:auto;
+}
+
+
+.msg{
+background:white;
+padding:10px;
+border-radius:10px;
+margin-bottom:10px;
+max-width:70%;
+}
+
+
+.eu{
+background:#dcf8c6;
+margin-left:auto;
+}
+
+
+.info{
+font-size:12px;
+color:#555;
+text-align:right;
+}
+
+
+.baixo{
+display:flex;
+padding:10px;
+background:white;
+}
+
+
+input{
+flex:1;
+padding:15px;
+border-radius:20px;
+border:1px solid #ccc;
+}
+
+
+button{
+margin-left:10px;
+border:none;
+border-radius:20px;
+padding:15px;
+background:#128C7E;
+color:white;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="topo">
+
+<div id="nomeContacto">
+Conversa
+</div>
+
+<div id="estado">
+offline
+</div>
+
+</div>
+
+
+<div id="mensagens"></div>
+
+
+<div class="baixo">
+
+<input id="texto" placeholder="Mensagem">
+
+<button id="enviar">
+➤
+</button>
+
+</div>
+
+
+<script type="module">
+
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+
+
+import {
+
+getAuth,
+onAuthStateChanged
+
+}
+from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+
+
+import {
+
+getFirestore,
+collection,
+addDoc,
+query,
+where,
+onSnapshot,
+serverTimestamp,
+getDoc,
+doc,
+updateDoc,
+setDoc
+
+}
+from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+
+
+const firebaseConfig = {
+
+apiKey: "AIzaSyDZLg_xSVBeyTLgn3pkIxNSx8OYHTNVQMw",
+
+authDomain: "chat-moz-d583e.firebaseapp.com",
+
+projectId: "chat-moz-d583e",
+
+storageBucket: "chat-moz-d583e.firebasestorage.app",
+
+messagingSenderId: "293305954255",
+
+appId: "1:293305954255:web:0d22fbffdb57cbf470ecba",
+
+measurementId: "G-ZGH3C917MY"
+
+};
+
+
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+const db = getFirestore(app);
+
+
+
+let usuario;
+
+let contacto;

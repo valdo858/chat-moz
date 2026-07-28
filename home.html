@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Chat Moz</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#ece5dd;
+}
+
+.topo{
+background:#128C7E;
+color:white;
+padding:20px;
+font-size:22px;
+font-weight:bold;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+button{
+background:white;
+color:#128C7E;
+border:none;
+padding:8px;
+border-radius:10px;
+font-weight:bold;
+margin-left:5px;
+}
+
+#lista{
+padding:10px;
+}
+
+.usuario{
+
+background:white;
+display:flex;
+align-items:center;
+padding:15px;
+margin-bottom:10px;
+border-radius:15px;
+cursor:pointer;
+
+}
+
+.usuario img{
+
+width:60px;
+height:60px;
+border-radius:50%;
+object-fit:cover;
+margin-right:15px;
+
+}
+
+.nome{
+
+font-size:18px;
+font-weight:bold;
+
+}
+
+.estado{
+
+font-size:14px;
+color:#666;
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="topo">
+
+💬 Chat Moz
+
+<div>
+
+<button onclick="abrirContactos()">
++
+</button>
+
+<button id="sair">
+Sair
+</button>
+
+</div>
+
+</div>
+
+
+
+<div id="lista"></div>
+
+
+
+<script>
+
+function abrirContactos(){
+
+window.location.href="contactos.html";
+
+}
+
+</script>
+
+
+
+
+<script type="module">
+
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+
+
+import {
+
+getAuth,
+
+onAuthStateChanged,
+
+signOut
+
+}
+
+from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+
+
+import {
+
+getFirestore,
+
+collection,
+
+onSnapshot,
+
+doc,
+
+setDoc,
+
+serverTimestamp
+
+}
+
+from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+
+
+const firebaseConfig = {
+
+apiKey: "AIzaSyDZLg_xSVBeyTLgn3pkIxNSx8OYHTNVQMw",
+
+authDomain: "chat-moz-d583e.firebaseapp.com",
+
+projectId: "chat-moz-d583e",
+
+storageBucket: "chat-moz-d583e.firebasestorage.app",
+
+messagingSenderId: "293305954255",
+
+appId: "1:293305954255:web:0d22fbffdb57cbf470ecba",
+
+measurementId: "G-ZGH3C917MY"
+
+};
+
+
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+const db = getFirestore(app);
+
+
+
+let usuario;
+
+
+
+onAuthStateChanged(auth,(user)=>{
+
+
+if(!user){
+
+window.location.href="index.html";
+
+return;
+
+}
+
+
+usuario=user;
+
+
+ficarOnline();
+
+
+mostrarUsuarios();
+
+
+});
+
+
+
+
+
+async function ficarOnline(){
+
+
+await setDoc(
+
+doc(db,"usuarios",usuario.uid),
+
+{
+
+online:true,
+
+ultimoAcesso:serverTimestamp()
+
+},
+
+{
+
+merge:true
+
+}
+
+);
+
+
+}
+
+
+
+
+
+function mostrarUsuarios(){
+
+
+onSnapshot(collection(db,"usuarios"),(snapshot)=>{
+
+
+const lista=document.getElementById("lista");
+
+lista.innerHTML="";
+
+
+
+snapshot.forEach((doc)=>{
+
+
+if(doc.id===usuario.uid)return;
+
+
+let u=doc.data();
+
+
+
+let estado="";
+
+
+
+if(u.online){
+
+
+estado="🟢 Online";
+
+
+}else{
+
+
+if(u.ultimoAcesso){
+
+
+let data=u.ultimoAcesso.toDate();
+
+
+let hora=
+
+String(data.getHours()).padStart(2,"0")
++
+":"
++
+String(data.getMinutes()).padStart(2,"0");
+
+
+
+estado="⚫ Visto por último às "+hora;
+
+
+
+}else{
+
+
+estado="⚫ Offline";
+
+
+}
+
+
+}
+
+
+
+lista.innerHTML += `
+
+
+<div class="usuario" onclick="abrirChat('${doc.id}')">
+
+
+<img src="${u.foto || 'https://via.placeholder.com/60'}">
+
+
+<div>
+
+
+<div class="nome">
+
+${u.nome || "Usuário"}
+
+</div>
+
+
+<div class="estado">
+
+${estado}
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+`;
+
+
+
+});
+
+
+});
+
+
+}
+
+
+
+
+
+
+window.abrirChat=function(id){
+
+
+localStorage.setItem("contacto",id);
+
+
+window.location.href="chat.html";
+
+
+};
+
+
+
+
+
+
+document.getElementById("sair").onclick=async()=>{
+
+
+await setDoc(
+
+doc(db,"usuarios",usuario.uid),
+
+{
+
+online:false,
+
+ultimoAcesso:serverTimestamp()
+
+},
+
+{
+
+merge:true
+
+}
+
+);
+
+
+
+await signOut(auth);
+
+
+window.location.href="index.html";
+
+
+};
+
+
+
+</script>
+
+
+</body>
+
+</html>

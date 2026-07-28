@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Chat Moz - Conversa</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#ece5dd;
+height:100vh;
+display:flex;
+flex-direction:column;
+}
+
+
+.topo{
+
+background:#128C7E;
+color:white;
+padding:15px;
+font-size:20px;
+font-weight:bold;
+
+}
+
+
+#mensagens{
+
+flex:1;
+padding:15px;
+overflow-y:auto;
+
+}
+
+
+.msg{
+
+background:white;
+padding:10px;
+border-radius:10px;
+margin-bottom:10px;
+max-width:70%;
+
+}
+
+
+.eu{
+
+background:#dcf8c6;
+margin-left:auto;
+
+}
+
+
+.baixo{
+
+display:flex;
+padding:10px;
+background:white;
+
+}
+
+
+input{
+
+flex:1;
+padding:15px;
+border-radius:20px;
+border:1px solid #ccc;
+
+}
+
+
+button{
+
+margin-left:10px;
+border:none;
+border-radius:20px;
+padding:15px;
+background:#128C7E;
+color:white;
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="topo" id="nomeContacto">
+Conversa
+</div>
+
+
+<div id="mensagens"></div>
+
+
+<div class="baixo">
+
+<input id="texto" placeholder="Mensagem">
+
+<button id="enviar">
+➤
+</button>
+
+</div>
+
+
+
+<script type="module">
+
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+
+
+import {
+getAuth,
+onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+
+
+import {
+getFirestore,
+collection,
+addDoc,
+query,
+where,
+onSnapshot,
+serverTimestamp,
+getDoc,
+doc
+}
+from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+
+
+const firebaseConfig = {
+
+apiKey: "AIzaSyDZLg_xSVBeyTLgn3pkIxNSx8OYHTNVQMw",
+
+authDomain: "chat-moz-d583e.firebaseapp.com",
+
+projectId: "chat-moz-d583e",
+
+storageBucket: "chat-moz-d583e.firebasestorage.app",
+
+messagingSenderId: "293305954255",
+
+appId: "1:293305954255:web:0d22fbffdb57cbf470ecba",
+
+measurementId: "G-ZGH3C917MY"
+
+};
+
+
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+const db = getFirestore(app);
+
+
+
+let usuario;
+
+let contacto;
+
+
+
+onAuthStateChanged(auth,async(user)=>{
+
+
+if(!user){
+
+window.location.href="index.html";
+
+return;
+
+}
+
+
+usuario=user;
+
+
+contacto=localStorage.getItem("contacto");
+
+
+if(!contacto){
+
+alert("Contacto não encontrado");
+
+return;
+
+}
+
+
+const perfil=await getDoc(
+doc(db,"usuarios",contacto)
+);
+
+
+if(perfil.exists()){
+
+document.getElementById("nomeContacto").innerHTML =
+perfil.data().nome;
+
+}
+
+
+carregarConversa();
+
+
+});
+
+
+
+
+
+function carregarConversa(){
+
+
+const q=query(
+
+collection(db,"conversas"),
+
+where("participantes","array-contains",usuario.uid)
+
+);
+
+
+
+onSnapshot(q,(snap)=>{
+
+
+const area=document.getElementById("mensagens");
+
+area.innerHTML="";
+
+
+snap.forEach((doc)=>{
+
+
+const m=doc.data();
+
+
+if(
+
+(m.remetente===usuario.uid &&
+m.destinatario===contacto)
+
+||
+
+(m.remetente===contacto &&
+m.destinatario===usuario.uid)
+
+){
+
+
+let classe="msg";
+
+
+if(m.remetente===usuario.uid){
+
+classe="msg eu";
+
+}
+
+
+area.innerHTML +=`
+
+<div class="${classe}">
+
+${m.texto}
+
+</div>
+
+`;
+
+
+}
+
+
+});
+
+
+});
+
+
+}
+
+
+
+
+
+
+document.getElementById("enviar").onclick=async()=>{
+
+
+let texto=document.getElementById("texto").value.trim();
+
+
+if(texto==="") return;
+
+
+
+await addDoc(collection(db,"conversas"),{
+
+
+texto:texto,
+
+remetente:usuario.uid,
+
+destinatario:contacto,
+
+participantes:[usuario.uid,contacto],
+
+data:serverTimestamp()
+
+
+});
+
+
+document.getElementById("texto").value="";
+
+
+};
+
+
+
+</script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Chat Moz - Contactos</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#ece5dd;
+}
+
+
+.topo{
+background:#128C7E;
+color:white;
+padding:20px;
+font-size:22px;
+font-weight:bold;
+}
+
+
+#lista{
+padding:10px;
+}
+
+
+.contacto{
+
+background:white;
+display:flex;
+align-items:center;
+padding:15px;
+margin-bottom:10px;
+border-radius:15px;
+cursor:pointer;
+
+}
+
+
+.contacto img{
+
+width:60px;
+height:60px;
+border-radius:50%;
+object-fit:cover;
+margin-right:15px;
+
+}
+
+
+.nome{
+
+font-size:18px;
+font-weight:bold;
+
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="topo">
+💬 Chat Moz - Contactos
+</div>
+
+
+<div id="lista">
+
+</div>
+
+
+
+<script type="module">
+
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+
+
+import {
+getAuth,
+onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+
+
+import {
+getFirestore,
+collection,
+onSnapshot
+}
+from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+
+
+const firebaseConfig = {
+
+apiKey: "AIzaSyDZLg_xSVBeyTLgn3pkIxNSx8OYHTNVQMw",
+
+authDomain: "chat-moz-d583e.firebaseapp.com",
+
+projectId: "chat-moz-d583e",
+
+storageBucket: "chat-moz-d583e.firebasestorage.app",
+
+messagingSenderId: "293305954255",
+
+appId: "1:293305954255:web:0d22fbffdb57cbf470ecba",
+
+measurementId: "G-ZGH3C917MY"
+
+};
+
+
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+const db = getFirestore(app);
+
+
+
+let meuUID;
+
+
+
+onAuthStateChanged(auth,(user)=>{
+
+
+if(!user){
+
+window.location.href="index.html";
+
+return;
+
+}
+
+
+meuUID=user.uid;
+
+
+mostrarContactos();
+
+
+});
+
+
+
+
+
+function mostrarContactos(){
+
+
+const usuarios = collection(db,"usuarios");
+
+
+onSnapshot(usuarios,(snapshot)=>{
+
+
+const lista=document.getElementById("lista");
+
+lista.innerHTML="";
+
+
+
+snapshot.forEach((doc)=>{
+
+
+if(doc.id === meuUID) return;
+
+
+
+let dados=doc.data();
+
+
+
+lista.innerHTML += `
+
+
+<div class="contacto" data-id="${doc.id}">
+
+
+<img src="${dados.foto || 'https://via.placeholder.com/60'}">
+
+
+<div class="nome">
+
+${dados.nome || "Usuário"}
+
+</div>
+
+
+</div>
+
+
+`;
+
+
+
+});
+
+
+
+document.querySelectorAll(".contacto").forEach(item=>{
+
+
+item.onclick=()=>{
+
+
+let id=item.getAttribute("data-id");
+
+
+localStorage.setItem("contacto",id);
+
+
+window.location.href="chat.html";
+
+
+};
+
+
+});
+
+
+
+});
+
+
+}
+
+
+
+</script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Chat Moz - Criar Conta</title>
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#128C7E,#25D366);
+    font-family:Arial;
+}
+
+.caixa{
+    background:white;
+    width:90%;
+    max-width:400px;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 10px 30px #0005;
+}
+
+h1{
+    text-align:center;
+    color:#128C7E;
+}
+
+input,button{
+    width:100%;
+    padding:15px;
+    margin-top:15px;
+    border-radius:10px;
+    box-sizing:border-box;
+    font-size:16px;
+}
+
+input{
+    border:2px solid #ddd;
+}
+
+button{
+    background:#128C7E;
+    color:white;
+    border:0;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+a{
+    display:block;
+    text-align:center;
+    margin-top:20px;
+    color:#128C7E;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="caixa">
+
+<h1>💬 Chat Moz</h1>
+
+<input id="nome" placeholder="Nome completo">
+
+<input id="email" type="email" placeholder="E-mail">
+
+<input id="senha" type="password" placeholder="Palavra-passe">
+
+<input id="confirmar" type="password" placeholder="Confirmar palavra-passe">
+
+<button id="criar">Criar Conta</button>
+
+<a href="index.html">Já tenho conta</a>
+
+</div>
+
+
+<script type="module">
+
+import { initializeApp } 
+from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+
+import { 
+getAuth,
+createUserWithEmailAndPassword,
+updateProfile
+}
+from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+
+
+const firebaseConfig = {
+
+apiKey: "AIzaSyDZLg_xSVBeyTLgn3pkIxNSx8OYHTNVQMw",
+
+authDomain: "chat-moz-d583e.firebaseapp.com",
+
+projectId: "chat-moz-d583e",
+
+storageBucket: "chat-moz-d583e.firebasestorage.app",
+
+messagingSenderId: "293305954255",
+
+appId: "1:293305954255:web:0d22fbffdb57cbf470ecba",
+
+measurementId: "G-ZGH3C917MY"
+
+};
+
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+
+
+document.getElementById("criar").onclick = async()=>{
+
+
+let nome = document.getElementById("nome").value.trim();
+
+let email = document.getElementById("email").value.trim();
+
+let senha = document.getElementById("senha").value;
+
+let confirmar = document.getElementById("confirmar").value;
+
+
+
+if(!nome || !email || !senha || !confirmar){
+
+alert("Preencha todos os campos!");
+
+return;
+
+}
+
+
+if(senha !== confirmar){
+
+alert("As palavras-passe não coincidem!");
+
+return;
+
+}
+
+
+if(senha.length < 6){
+
+alert("A palavra-passe deve ter no mínimo 6 caracteres!");
+
+return;
+
+}
+
+
+
+try{
+
+
+const conta = await createUserWithEmailAndPassword(
+auth,
+email,
+senha
+);
+
+
+
+await updateProfile(conta.user,{
+displayName:nome
+});
+
+
+alert("Conta criada com sucesso!");
+
+window.location.href="index.html";
+
+
+}catch(erro){
+
+alert("Erro: "+erro.message);
+
+console.log(erro);
+
+}
+
+
+};
+
+
+</script>
+
+
+</body>
+</html>
